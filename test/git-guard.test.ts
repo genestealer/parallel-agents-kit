@@ -7,7 +7,9 @@ let cleanup: () => void;
 before(() => ({ repo, cleanup } = makeRepo()));
 after(() => cleanup());
 
-const ask = (command: string) => JSON.parse(script(repo, "git-guard.ts", [], JSON.stringify({ toolArgs: { command } })).out);
+// COPILOT_AGENT_PROMPT unset, so the tests hold even when a Copilot cloud agent runs them.
+const ask = (command: string) =>
+  JSON.parse(script(repo, "git-guard.ts", [], JSON.stringify({ toolArgs: { command } }), { COPILOT_AGENT_PROMPT: undefined }).out);
 
 test("asks before commands that take in or throw away other sessions' work", () => {
   for (const command of [
@@ -26,6 +28,9 @@ test("asks before commands that take in or throw away other sessions' work", () 
     "git push origin main",
     "git worktree remove --force ../x",
     "git branch -D old",
+    "git branch -df old",
+    "git branch -d -f old",
+    "git branch --delete --force old",
     'git -c user.name="A B" commit -a -m x',
     "npm test; git add -A",
     "& \"C:\\Program Files\\Git\\cmd\\git.exe\" reset --hard",
@@ -45,6 +50,7 @@ test("lets everyday commands through", () => {
     "git clean -n",
     "git stash list",
     "git branch -d merged",
+    "git branch -f moved HEAD~1",
     "git worktree remove ../x",
     "npm run build",
   ]) {
@@ -52,8 +58,13 @@ test("lets everyday commands through", () => {
   }
 });
 
+test("lets everything through in a Copilot cloud agent job", () => {
+  const r = script(repo, "git-guard.ts", [], JSON.stringify({ toolArgs: { command: "git add -A" } }), { COPILOT_AGENT_PROMPT: "fix the bug" });
+  assert.deepEqual(JSON.parse(r.out), {});
+});
+
 test("reads the VS Code payload and never fails on bad input", () => {
-  const vscode = script(repo, "git-guard.ts", [], JSON.stringify({ tool_input: JSON.stringify({ command: "git add -A" }) }));
+  const vscode = script(repo, "git-guard.ts", [], JSON.stringify({ tool_input: JSON.stringify({ command: "git add -A" }) }), { COPILOT_AGENT_PROMPT: undefined });
   assert.equal(JSON.parse(vscode.out).permissionDecision, "ask");
   for (const input of ["", "not json", "{}", '{"toolArgs":{"command":42}}']) {
     const r = script(repo, "git-guard.ts", [], input);

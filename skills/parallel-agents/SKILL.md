@@ -11,7 +11,7 @@ This skill sets up a project so independent agent chats can share one repository
 It has four parts:
 
 1. **Claims** (`scripts/agents/claim.ts`). Each agent records the files it's working on in `<git common dir>/agent-claims/`. That folder is shared by every worktree and never committed. A sessionStart hook adds the current claims to every new chat. Adding a claim warns when it overlaps another one. Claims are advisory: agents keep to them because AGENTS.md says so.
-2. **git-guard** (`scripts/agents/git-guard.ts`). A preToolUse hook that makes the agent ask the owner before running a git command that could take in or throw away another session's uncommitted work: `add -A`, `add .`, `commit -a`, `reset --hard`, `checkout -f`, whole-tree `restore`, `clean`, `stash`, `push`, `branch -D` or `worktree remove --force`.
+2. **git-guard** (`scripts/agents/git-guard.ts`). A preToolUse hook that makes the agent ask the owner before running a git command that could take in or throw away another session's uncommitted work: `add -A`, `add .`, `commit -a`, `reset --hard`, `checkout -f`, whole-tree `restore`, `clean`, `stash`, `push`, `branch -D` or `worktree remove --force`. It lets everything through in Copilot cloud agent jobs (`COPILOT_AGENT_PROMPT` is set): they run alone in a throwaway sandbox, and there an "ask" counts as a refusal.
 3. **Worktrees** (`scripts/agents/worktree.ts`). `new` gives a big task its own folder on branch `agent/<name>`, with its own dev ports, copied secrets, linked large folders and setup commands. `finish` rebases onto the main branch, runs the checks and fast-forwards. `remove` cleans up safely.
 4. **Deploy check** (`scripts/agents/deploy-check.ts`). Refuses to deploy except from the main folder on the main branch with a clean tree (`ALLOW_DIRTY=1` overrides the clean-tree part).
 
@@ -19,7 +19,7 @@ The files to install are in this skill's `files/` folder.
 
 ## Requirements
 - Node 22.18+ (it runs the `.ts` scripts directly) and git 2.31+.
-- Hooks are read from `.github/hooks/*.json` by GitHub Copilot (VS Code agent mode and Copilot CLI).
+- Hooks are read from `.github/hooks/*.json` by GitHub Copilot (VS Code agent mode, Copilot CLI and the cloud agent).
 
 ## Setting it up in a project
 

@@ -9,7 +9,7 @@ Most multi-agent setups assume one main agent that splits up the work and starts
 | Part | What it does | How |
 |---|---|---|
 | **Claims** | Each agent records the files it's working on. Every new chat is shown the current claims, and a new claim warns when it overlaps another. | `scripts/agents/claim.ts`, a sessionStart hook, and claims stored in `.git/agent-claims` (shared by every worktree, never committed) |
-| **git-guard** | The agent must ask you before running a git command that could take in or throw away another chat's uncommitted work (`add -A`, `commit -a`, `reset --hard`, `checkout -f`, `clean`, `stash`, `push`, `branch -D` and so on). | a preToolUse hook, `scripts/agents/git-guard.ts` |
+| **git-guard** | The agent must ask you before running a git command that could take in or throw away another chat's uncommitted work (`add -A`, `commit -a`, `reset --hard`, `checkout -f`, `clean`, `stash`, `push`, `branch -D` and so on). Copilot cloud agent jobs are let through: they run alone, and there an "ask" counts as a refusal. | a preToolUse hook, `scripts/agents/git-guard.ts` |
 | **Worktrees** | A big task gets its own folder on branch `agent/<name>`, with its own dev-server ports, copied secrets, linked large folders and setup. `finish` rebases, runs your checks and fast-forwards the main branch; `remove` cleans up without touching linked folders. | `scripts/agents/worktree.ts`, `parallel-agents.json` |
 | **Deploy check** | Deploys only from the main folder, on the main branch, with nothing uncommitted. | `scripts/agents/deploy-check.ts` |
 | **Rules** | A short AGENTS.md section: claim first, stage only your own files, commit as soon as checks pass, stop and ask about changes you didn't make. | `AGENTS.md` |
