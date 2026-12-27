@@ -26,7 +26,14 @@ gh skill install genestealer/parallel-agents-kit parallel-agents --scope user
 
 Or copy `skills/parallel-agents/` into `~/.copilot/skills/` (all projects) or into a project's `.github/skills/` (that project only).
 
-Then, in a project, ask your agent to **"set up parallel agents"**. It will:
+## Using it in a project
+
+The skill is only the installer. The coordination itself lives in each project, because Copilot reads hooks from the project's `.github/hooks/` and the claims belong to that repository. So each project needs one setup:
+
+1. Open the project and start a **new** chat (chats only see skills that were installed before they started).
+2. Say **"set up parallel agents"**. Any similar wording works, such as "set up the multi-agent workflow": Copilot matches your request against the skill's description.
+
+That's all you need to say. The agent will:
 - copy the scripts and hooks in;
 - work out your main branch, dev ports, secrets files, and setup and check commands, then write them to `parallel-agents.json`;
 - give each worktree its own ports;
@@ -34,7 +41,14 @@ Then, in a project, ask your agent to **"set up parallel agents"**. It will:
 - add the AGENTS.md section;
 - test it all and commit only its own files.
 
-To update a project later, install the new version of the skill and ask for **"update the parallel-agents kit"**.
+From then on, every new chat in that project sees the claims and is checked by git-guard automatically. The files are committed, so the project keeps working without the skill, on any computer and for anyone who clones it.
+
+To update a project later, run `gh skill update parallel-agents`, then ask in that project for **"update the parallel-agents kit"**.
+
+**All projects or one?** Install the skill for your user, as above: you only need it while setting up or updating, and one copy is easier to keep current. Install it into a single project instead (`--scope project`, committed to `.github/skills/`) if:
+- other people work on the project and should be able to rerun the setup without installing anything;
+- you use Copilot's cloud agent on GitHub, which can't see skills on your computer;
+- you want the project fixed to one version of the kit.
 
 ## Requirements
 - Node 22.18 or later. The scripts are TypeScript that Node runs directly, so nothing needs building.
