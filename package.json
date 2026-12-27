@@ -1,0 +1,19 @@
+{
+  "name": "parallel-agents-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An agent skill that lets several AI agent chats work in one repository without clobbering each other.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
